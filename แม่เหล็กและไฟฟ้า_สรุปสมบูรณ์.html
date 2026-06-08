@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แม่เหล็กและไฟฟ้า — สรุปสมบูรณ์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a12; --surface:#0c1220; --surface2:#121a2c; --border:#1b2840;
+  --accent:#38bdf8; --accent2:#a78bfa; --accent3:#34d399;
+  --warn:#f59e0b; --danger:#f87171; --pink:#f472b6;
+  --text:#dde6f3; --muted:#5a7199;
+  --formula-bg:#08111f; --tip-bg:#1a1304;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Sarabun',sans-serif;font-size:15px;line-height:1.75;display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:230px;background:var(--surface);border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;
+  padding:0 0 24px;
+}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sb-logo{padding:20px 16px 16px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.sb-logo h1{font-family:'Playfair Display',serif;font-size:17px;color:var(--accent);line-height:1.3;}
+.sb-logo p{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:4px;}
+.nav-a{display:flex;align-items:center;gap:8px;padding:9px 16px;color:var(--muted);text-decoration:none;font-size:12.5px;border-left:3px solid transparent;transition:all .18s;}
+.nav-a:hover,.nav-a.on{color:var(--text);background:var(--surface2);border-left-color:var(--accent);}
+.nav-badge{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+
+/* ── MAIN ── */
+.main{margin-left:230px;flex:1;max-width:860px;padding:36px 44px 80px;}
+.page-hd{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.page-hd h1{font-family:'Playfair Display',serif;font-size:30px;color:var(--accent);margin-bottom:6px;}
+.page-hd p{color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace;}
+
+/* ── SECTION ── */
+.sec{margin-bottom:60px;}
+.sec-hd{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.sec-num{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:14px;flex-shrink:0;color:#fff;}
+.sec-t{font-size:19px;font-weight:700;color:var(--text);}
+.sec-sub{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:14px;}
+.card-t{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
+
+/* ── FORMULA ── */
+.fbox{
+  background:var(--formula-bg);border:1px solid var(--accent);border-radius:10px;
+  padding:16px 20px;margin:12px 0;font-family:'JetBrains Mono',monospace;
+  font-size:17px;text-align:center;color:#fff;position:relative;
+}
+.fbox.big{font-size:21px;padding:20px;}
+.flabel{
+  position:absolute;top:-10px;left:14px;background:var(--accent);color:var(--bg);
+  font-size:10px;font-weight:700;padding:1px 9px;border-radius:4px;
+  font-family:'Sarabun',sans-serif;letter-spacing:.05em;
+}
+/* Fraction */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:'JetBrains Mono',monospace;}
+.fr .n{border-bottom:1.5px solid currentColor;padding:0 3px 1px;line-height:1.2;}
+.fr .d{padding:1px 3px 0;line-height:1.2;}
+
+/* ── BOXES ── */
+.tip{background:var(--tip-bg);border:1px solid var(--warn);border-left:4px solid var(--warn);border-radius:8px;padding:13px 15px;margin:11px 0;font-size:13px;}
+.tip-lbl{font-size:10px;font-weight:700;color:var(--warn);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;}
+.rule{background:rgba(52,211,153,.04);border:1px solid rgba(52,211,153,.25);border-left:4px solid var(--accent3);border-radius:8px;padding:13px 15px;margin:11px 0;font-size:13.5px;}
+.rule-lbl{font-size:10px;font-weight:700;color:var(--accent3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;}
+.info{background:rgba(56,189,248,.04);border:1px solid rgba(56,189,248,.2);border-radius:8px;padding:12px 15px;margin:10px 0;font-size:13.5px;}
+.warn-box{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.25);border-left:4px solid var(--danger);border-radius:8px;padding:13px 15px;margin:11px 0;font-size:13px;}
+.warn-lbl{font-size:10px;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;}
+
+/* ── TABLE ── */
+.vt{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px;}
+.vt td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+.vt td:first-child{font-family:'JetBrains Mono',monospace;color:var(--accent2);width:55px;white-space:nowrap;}
+.vt td:last-child{color:var(--muted);font-size:12px;}
+.ct{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px;border-radius:8px;overflow:hidden;}
+.ct th{background:var(--surface2);color:var(--accent);padding:9px 12px;text-align:left;font-size:11px;font-weight:700;border-bottom:1px solid var(--border);}
+.ct td{padding:9px 12px;border-bottom:1px solid var(--border);background:var(--surface);}
+.ct tr:last-child td{border-bottom:none;}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0;}
+
+/* ── LIST ── */
+ul.li{list-style:none;padding:0;}
+ul.li li{padding:4px 0 4px 16px;position:relative;font-size:13.5px;}
+ul.li li::before{content:'▸';position:absolute;left:0;color:var(--accent);font-size:10px;top:7px;}
+
+/* ── INLINE ── */
+.f{font-family:'JetBrains Mono',monospace;background:rgba(56,189,248,.1);color:var(--accent);padding:1px 6px;border-radius:4px;font-size:12.5px;}
+.hl{color:var(--accent);font-weight:600;}
+.hg{color:var(--accent3);font-weight:600;}
+.hw{color:var(--warn);font-weight:600;}
+.hr{color:var(--danger);font-weight:600;}
+.hp{color:var(--accent2);font-weight:600;}
+
+/* ── BADGE ── */
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.tb{background:rgba(56,189,248,.12);color:var(--accent);}
+.tg{background:rgba(52,211,153,.12);color:var(--accent3);}
+.tr{background:rgba(248,113,113,.12);color:var(--danger);}
+.tw{background:rgba(245,158,11,.12);color:var(--warn);}
+
+/* ── DIVIDER ── */
+hr.d{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+/* ── SUMMARY TABLE ── */
+.sum-table{width:100%;border-collapse:collapse;font-size:13px;}
+.sum-table th{background:var(--surface2);color:var(--accent);padding:10px 12px;text-align:left;font-size:11px;border-bottom:2px solid var(--border);}
+.sum-table td{padding:9px 12px;border-bottom:1px solid var(--border);}
+.sum-table td:nth-child(2){font-family:'JetBrains Mono',monospace;color:#d4e6ff;font-size:12.5px;}
+.sum-table td:nth-child(3){color:var(--accent3);font-size:12px;font-family:'JetBrains Mono',monospace;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+@media(max-width:720px){
+  .sidebar{display:none;}
+  .main{margin-left:0;padding:20px 18px 60px;}
+  .g2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ SIDEBAR ════ -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <h1>แม่เหล็ก &amp; ไฟฟ้า</h1>
+    <p>// สรุปสูตรและเทคนิคครบถ้วน</p>
+  </div>
+  <a href="#s1" class="nav-a"><span class="nav-badge" style="background:#1d3a52;color:var(--accent)">1</span>แม่เหล็กและสนามแม่เหล็ก</a>
+  <a href="#s2" class="nav-a"><span class="nav-badge" style="background:#1d3a2a;color:var(--accent3)">2</span>ฟลักซ์แม่เหล็ก</a>
+  <a href="#s3" class="nav-a"><span class="nav-badge" style="background:#2a1d52;color:var(--accent2)">3</span>แรงต่ออนุภาคมีประจุ</a>
+  <a href="#s4" class="nav-a"><span class="nav-badge" style="background:#3a2a00;color:var(--warn)">4</span>ประจุในสนามไฟฟ้า</a>
+  <a href="#s5" class="nav-a"><span class="nav-badge" style="background:#2a1a3a;color:#e879f9">5</span>แรงต่อลวดตัวนำ</a>
+  <a href="#s6" class="nav-a"><span class="nav-badge" style="background:#3a1a00;color:#fb923c">6</span>โมเมนต์แรงคู่ควบ</a>
+  <a href="#s7" class="nav-a"><span class="nav-badge" style="background:#2a1a3a;color:var(--accent2)">7</span>การเหนี่ยวนำ EMF</a>
+  <a href="#s8" class="nav-a"><span class="nav-badge" style="background:#00282d;color:#22d3ee">8</span>หม้อแปลงไฟฟ้า</a>
+  <a href="#s9" class="nav-a"><span class="nav-badge" style="background:#2d0a1a;color:var(--pink)">9</span>ไฟฟ้ากระแสสลับ (AC)</a>
+  <a href="#s10" class="nav-a"><span class="nav-badge" style="background:linear-gradient(135deg,#1d3a52,#2a1d52)">★</span>เทคนิคพิเศษ &amp; สรุปสูตร</a>
+</nav>
+
+<!-- ════ MAIN ════ -->
+<main class="main">
+
+<div class="page-hd">
+  <h1>แม่เหล็กและไฟฟ้า</h1>
+  <p>// Magnetism &amp; Electricity · สรุปสมบูรณ์พร้อมสูตร เทคนิค และจุดระวัง</p>
+</div>
+
+<!-- ══ SECTION 1 ══ -->
+<section class="sec" id="s1">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:var(--accent)">1</div>
+    <div><div class="sec-t">แม่เหล็กและสนามแม่เหล็ก</div><div class="sec-sub">Magnetism &amp; Magnetic Field</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">ขั้วแม่เหล็กและแรงระหว่างขั้ว</div>
+    <ul class="li">
+      <li><span class="hl">N (ขั้วเหนือ)</span> — เส้นสนามแม่เหล็ก<span class="hg"> พุ่งออก</span> จากขั้วนี้</li>
+      <li><span class="hl">S (ขั้วใต้)</span> — เส้นสนามแม่เหล็ก<span class="hr"> พุ่งเข้า</span> สู่ขั้วนี้</li>
+      <li>ขั้ว <span class="hw">เหมือนกัน</span> (N–N, S–S) → <span class="hr">แรงผลัก</span></li>
+      <li>ขั้ว <span class="hw">ต่างกัน</span> (N–S) → <span class="hg">แรงดึงดูด</span></li>
+    </ul>
+    <div class="g2" style="margin-top:12px">
+      <div class="info"><strong>ภายนอกแท่งแม่เหล็ก</strong><br>เส้นสนาม: <span class="hl">N → S</span></div>
+      <div class="info"><strong>ภายในแท่งแม่เหล็ก</strong><br>เส้นสนาม: <span class="hl">S → N</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">สัญลักษณ์ทิศสนามแม่เหล็ก (3D → 2D)</div>
+    <div class="g2">
+      <div class="info" style="text-align:center">
+        <div style="font-size:30px;margin-bottom:6px">✕</div>
+        <strong>ทิศพุ่ง<span class="hr"> เข้า</span>กระดาษ</strong><br>
+        <span style="font-size:11px;color:var(--muted)">มองเห็น "หาง" ลูกธนู</span>
+      </div>
+      <div class="info" style="text-align:center">
+        <div style="font-size:30px;margin-bottom:6px">⊙</div>
+        <strong>ทิศพุ่ง<span class="hg"> ออก</span>กระดาษ</strong><br>
+        <span style="font-size:11px;color:var(--muted)">มองเห็น "ปลาย" ลูกธนู</span>
+      </div>
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ</div>
+      <strong>× = หางลูกธนู</strong> (ยิงออกจากเรา = เข้ากระดาษ)<br>
+      <strong>⊙ = ปลายลูกธนู</strong> (ยิงมาหาเรา = ออกกระดาษ)
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">จุดสะเทิน (Neutral Point)</div>
+    <ul class="li">
+      <li>บริเวณที่สนามแม่เหล็กรวม = <span class="hl">ศูนย์</span> (สนามหักล้างกันหมด)</li>
+      <li>ขั้ว N สองขั้วชนกัน → จุดสะเทินอยู่<span class="hg"> ตรงกลางระหว่าง</span>สองขั้ว</li>
+      <li>บริเวณนี้ไม่มีเส้นสนามผ่าน</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-t">สนามแม่เหล็กโลก</div>
+    <div class="warn-box">
+      <div class="warn-lbl">⚠️ ข้อควรจำ (มักออกสอบ!)</div>
+      ขั้วเหนือแม่เหล็กโลก อยู่ที่ <span class="hr">ทิศใต้ทางภูมิศาสตร์</span><br>
+      ขั้วใต้แม่เหล็กโลก อยู่ที่ <span class="hg">ทิศเหนือทางภูมิศาสตร์</span>
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ</div>
+      เข็มทิศขั้ว N ชี้ "เหนือ" เพราะถูก<span class="hg">ดึงดูด</span>โดยขั้ว S (แม่เหล็กโลก) ที่อยู่ที่ขั้วโลกเหนือ → "ต่างขั้วดึงดูด"
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 2 ══ -->
+<section class="sec" id="s2">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:var(--accent3)">2</div>
+    <div><div class="sec-t">ฟลักซ์แม่เหล็กและความเข้มสนามแม่เหล็ก</div><div class="sec-sub">Magnetic Flux &amp; Flux Density</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">สูตรหลัก</div>
+    <div class="fbox big"><div class="flabel">ฟลักซ์แม่เหล็ก</div>Φ = BA sin θ</div>
+    <div class="fbox"><div class="flabel">ความเข้มสนามแม่เหล็ก</div>B = <span class="fr"><span class="n">Φ</span><span class="d">A</span></span></div>
+    <table class="vt">
+      <tr><td>Φ</td><td>ฟลักซ์แม่เหล็ก</td><td>เวเบอร์ (Wb)</td></tr>
+      <tr><td>B</td><td>ความเข้มสนามแม่เหล็ก (ความหนาแน่นฟลักซ์)</td><td>เทสลา (T) หรือ Wb/m²</td></tr>
+      <tr><td>A</td><td>พื้นที่ที่เส้นแรงผ่านในแนวตั้งฉาก</td><td>m²</td></tr>
+      <tr><td>θ</td><td>มุมระหว่าง B กับ <strong>ระนาบ</strong>พื้นที่</td><td>องศา</td></tr>
+    </table>
+
+    <div class="warn-box">
+      <div class="warn-lbl">⚠️ ระวัง: นิยามมุม θ</div>
+      <span class="f">Φ = BA sinθ</span> → θ = มุมระหว่าง B กับ <strong>ระนาบ</strong> (ไม่ใช่ Normal)<br>
+      ถ้าโจทย์ให้มุมระหว่าง B กับ <strong>เส้นปกติ</strong> (Normal) ให้ใช้: <span class="f">Φ = BA cosα</span>
+    </div>
+
+    <div class="g2">
+      <div class="info" style="text-align:center">
+        <div style="font-size:13px;color:var(--muted)">B ⊥ ระนาบ (B ∥ Normal)</div>
+        <div style="font-size:20px;margin:6px 0;font-family:'JetBrains Mono',monospace">Φ = BA</div>
+        <span class="tag tg">ฟลักซ์สูงสุด</span>
+      </div>
+      <div class="info" style="text-align:center">
+        <div style="font-size:13px;color:var(--muted)">B ∥ ระนาบ (B ⊥ Normal)</div>
+        <div style="font-size:20px;margin:6px 0;font-family:'JetBrains Mono',monospace">Φ = 0</div>
+        <span class="tag tr">ฟลักซ์ศูนย์</span>
+      </div>
+    </div>
+
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ "ฟ้า BAS"</div>
+      <strong>ฟ้า (Φ) = B × A × Sin θ</strong><br>
+      → B = สนาม, A = พื้นที่, S = Sin (มุมที่สนามทำกับระนาบ)
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 3 ══ -->
+<section class="sec" id="s3">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:var(--accent2)">3</div>
+    <div><div class="sec-t">แรงแม่เหล็กต่ออนุภาคมีประจุเคลื่อนที่</div><div class="sec-sub">Magnetic Force on Moving Charged Particle</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">สูตรแรงลอเรนซ์ (Lorentz Force)</div>
+    <div class="fbox big"><div class="flabel">แรงแม่เหล็กบนประจุ</div>F = qvB sin θ</div>
+    <table class="vt">
+      <tr><td>F</td><td>แรงแม่เหล็ก</td><td>นิวตัน (N)</td></tr>
+      <tr><td>q</td><td>ขนาดประจุไฟฟ้า</td><td>คูลอมบ์ (C)</td></tr>
+      <tr><td>v</td><td>ความเร็วอนุภาค</td><td>m/s</td></tr>
+      <tr><td>B</td><td>ความเข้มสนามแม่เหล็ก</td><td>เทสลา (T)</td></tr>
+      <tr><td>θ</td><td>มุมระหว่างทิศ v กับทิศ B</td><td>องศา</td></tr>
+    </table>
+    <div class="g2">
+      <div class="info" style="text-align:center"><div>v ∥ B &nbsp;(θ = 0°)</div><div style="font-size:19px;margin:5px 0;font-family:'JetBrains Mono',monospace">F = 0</div><span style="color:var(--muted);font-size:12px">ไม่มีแรง</span></div>
+      <div class="info" style="text-align:center"><div>v ⊥ B &nbsp;(θ = 90°)</div><div style="font-size:19px;margin:5px 0;font-family:'JetBrains Mono',monospace">F = qvB</div><span class="tag tg">แรงสูงสุด</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">กฎมือขวา (Right-Hand Rule) สำหรับประจุ +</div>
+    <div class="rule">
+      <div class="rule-lbl">🖐 ขั้นตอน 3 ข้อ</div>
+      <strong>1.</strong> นิ้วทั้ง 4 ชี้ตามทิศ <span class="hg">ความเร็ว v</span><br>
+      <strong>2.</strong> กำนิ้วทั้ง 4 หมุนเข้าหาทิศ <span class="hl">สนาม B</span><br>
+      <strong>3.</strong> <span class="hw">นิ้วหัวแม่มือ</span> = ทิศ <span class="hr">แรง F</span> (สำหรับประจุ<span class="hg"> บวก</span>)<br><br>
+      ⚠️ ประจุ <span class="hr">ลบ (−)</span> → ทิศ F <strong>ตรงข้าม</strong>กับที่ได้จากกฎมือขวา
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ "VBF"</div>
+      <strong>V</strong> → นิ้วสี่ชี้ &nbsp;|&nbsp; <strong>B</strong> → กำมือ &nbsp;|&nbsp; <strong>F</strong> → หัวแม่มือ<br>
+      จำว่า <strong>"วีบีเอฟ = Victory Brings Force"</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">การเคลื่อนที่วงกลม (v ⊥ B)</div>
+    <div class="fbox"><div class="flabel">สมดุลแรง F꜀ = Fʙ</div>
+      <span class="fr"><span class="n">mv²</span><span class="d">R</span></span> = qvB &nbsp;→&nbsp; <span class="fr"><span class="n">mv</span><span class="d">R</span></span> = qB
+    </div>
+    <div class="fbox big"><div class="flabel">รัศมีการเคลื่อนที่วงกลม</div>
+      R = <span class="fr"><span class="n">mv</span><span class="d">qB</span></span>
+    </div>
+    <div class="fbox"><div class="flabel">ความสัมพันธ์ v กับ R</div>
+      v = ωR = 2πfR = <span class="fr"><span class="n">2πR</span><span class="d">T</span></span>
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ รัศมี R</div>
+      <strong>"มวล × เร็ว หารด้วย ประจุ × สนาม"</strong> = mv / (qB)<br>
+      → B แรงขึ้น → R เล็กลง (โค้งมากขึ้น) &nbsp;|&nbsp; m มากขึ้น → R ใหญ่ขึ้น (โค้งน้อย)
+    </div>
+    <div class="info">
+      <strong>v ทำมุม θ กับ B (ไม่ตั้งฉาก)</strong> → เคลื่อนที่เป็น <span class="hw">เกลียว (Helix)</span><br>
+      แบ่ง v = <strong>v⊥</strong> (ทำให้วงกลม) + <strong>v∥</strong> (ทำให้เคลื่อนตรง) รวมกัน = เกลียว
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 4 ══ -->
+<section class="sec" id="s4">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:var(--warn);color:#000">4</div>
+    <div><div class="sec-t">ประจุเคลื่อนที่ในสนามไฟฟ้า</div><div class="sec-sub">Charged Particle in Electric Field</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">แรง Coulomb และสนามไฟฟ้า</div>
+    <div class="fbox"><div class="flabel">กฎ Coulomb</div>
+      F<sub>E</sub> = <span class="fr"><span class="n">kq₁q₂</span><span class="d">R²</span></span> = Eq
+    </div>
+    <div class="fbox"><div class="flabel">ความสัมพันธ์สนามไฟฟ้า E</div>
+      E = <span class="fr"><span class="n">F</span><span class="d">q</span></span> = <span class="fr"><span class="n">V</span><span class="d">d</span></span>
+    </div>
+    <table class="vt">
+      <tr><td>k</td><td>ค่าคงที่ Coulomb = 9 × 10⁹</td><td>N·m²/C²</td></tr>
+      <tr><td>E</td><td>ความเข้มสนามไฟฟ้า</td><td>N/C หรือ V/m</td></tr>
+      <tr><td>V</td><td>ความต่างศักย์</td><td>โวลต์ (V)</td></tr>
+      <tr><td>d</td><td>ระยะห่างระหว่างแผ่น</td><td>เมตร (m)</td></tr>
+    </table>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ</div>
+      <strong>E = F/q = V/d</strong><br>
+      "แรงต่อหนึ่งประจุ = แรงดันต่อหนึ่งระยะ" — ใช้ E=V/d เมื่อรู้แรงดันระหว่างแผ่นตัวเก็บประจุ
+    </div>
+    <div class="info">
+      <strong>Velocity Selector</strong> (คัดเลือกความเร็ว):<br>
+      เมื่อ F<sub>E</sub> = F<sub>B</sub> → qE = qvB → <strong>v = E/B</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 5 ══ -->
+<section class="sec" id="s5">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:#e879f9">5</div>
+    <div><div class="sec-t">แรงแม่เหล็กต่อลวดตัวนำที่มีกระแสไหลผ่าน</div><div class="sec-sub">Magnetic Force on Current-Carrying Conductor</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">สูตรแรงบนลวดตัวนำ</div>
+    <div class="fbox big"><div class="flabel">แรงแม่เหล็กบนลวด</div>F = IlB sin θ</div>
+    <table class="vt">
+      <tr><td>I</td><td>กระแสไฟฟ้า</td><td>แอมแปร์ (A)</td></tr>
+      <tr><td>l</td><td>ความยาวลวดที่อยู่ในสนาม</td><td>เมตร (m)</td></tr>
+      <tr><td>B</td><td>ความเข้มสนามแม่เหล็ก</td><td>เทสลา (T)</td></tr>
+      <tr><td>θ</td><td>มุมระหว่างทิศกระแส I กับทิศ B</td><td>องศา</td></tr>
+    </table>
+    <div class="tip"><div class="tip-lbl">💡 ทำไม F=IlB เหมือน F=qvB?</div>
+      กระแส I = q/t และ ความเร็ว v = l/t → ดังนั้น <strong>Il = qv</strong><br>
+      → <span class="f">IlBsinθ = qvBsinθ</span> เหมือนกันเลย!
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">แรงระหว่างลวดตัวนำสองเส้นขนานกัน</div>
+    <div class="g2">
+      <div class="rule" style="text-align:center">
+        <div class="rule-lbl">กระแสทิศ<span class="hg">เดียวกัน</span></div>
+        <div style="font-size:22px;letter-spacing:4px;margin:8px 0">→ →</div>
+        <strong style="color:var(--accent3);font-size:16px">ดึงดูด</strong>
+      </div>
+      <div class="warn-box" style="text-align:center">
+        <div class="warn-lbl">กระแสทิศ<span class="hr">ตรงข้าม</span></div>
+        <div style="font-size:22px;letter-spacing:4px;margin:8px 0">← →</div>
+        <strong style="color:var(--danger);font-size:16px">ผลัก</strong>
+      </div>
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ</div>
+      <strong>"ไปด้วยกัน = รักกัน (ดึงดูด), ไปต่างทาง = ผลักกัน"</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">กระแสไฟฟ้าสร้างสนามแม่เหล็ก (Oersted)</div>
+    <div class="rule">
+      <div class="rule-lbl">📜 กฎมือขวา — ลวดตัวนำเส้นตรง</div>
+      กำมือขวารอบลวด → <span class="hw">นิ้วหัวแม่มือ</span> ชี้ทิศ <span class="hg">กระแส I</span><br>
+      → <span class="hl">นิ้วที่กำ</span> = ทิศสนามแม่เหล็ก <span class="hl">B</span> รอบลวด
+    </div>
+    <div class="rule">
+      <div class="rule-lbl">📜 กฎมือขวา — โซเลนอยด์ (Solenoid)</div>
+      <span class="hl">นิ้วสี่นิ้วที่กำ</span> วนตามทิศกระแส<br>
+      → <span class="hw">นิ้วหัวแม่มือ</span> ชี้ไปทาง <span class="hg">ขั้ว N</span> (B ออกจากปลายนั้น)
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 6 ══ -->
+<section class="sec" id="s6">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:#fb923c">6</div>
+    <div><div class="sec-t">โมเมนต์ของแรงคู่ควบต่อขดลวด</div><div class="sec-sub">Torque on Current Loop in Magnetic Field</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">สูตรโมเมนต์แรงคู่ควบ</div>
+    <div class="fbox big"><div class="flabel">Torque บนขดลวด</div>M = NIAB cos θ</div>
+    <table class="vt">
+      <tr><td>M</td><td>โมเมนต์ของแรงคู่ควบ</td><td>N·m</td></tr>
+      <tr><td>N</td><td>จำนวนรอบขดลวด</td><td>รอบ</td></tr>
+      <tr><td>I</td><td>กระแสไฟฟ้า</td><td>A</td></tr>
+      <tr><td>A</td><td>พื้นที่ขดลวด (กว้าง × ยาว)</td><td>m²</td></tr>
+      <tr><td>B</td><td>ความเข้มสนามแม่เหล็ก</td><td>T</td></tr>
+      <tr><td>θ</td><td>มุมระหว่าง <span class="hw">ระนาบขดลวด</span> กับ B</td><td>องศา</td></tr>
+    </table>
+    <div class="g2">
+      <div class="info" style="text-align:center">
+        <div>θ = 0° (ระนาบขดลวด ∥ B)</div>
+        <div style="font-size:18px;margin:6px 0;font-family:'JetBrains Mono',monospace">M = NIAB</div>
+        <span class="tag tg">โมเมนต์สูงสุด</span>
+      </div>
+      <div class="info" style="text-align:center">
+        <div>θ = 90° (ระนาบขดลวด ⊥ B)</div>
+        <div style="font-size:18px;margin:6px 0;font-family:'JetBrains Mono',monospace">M = 0</div>
+        <span class="tag tr">โมเมนต์ศูนย์</span>
+      </div>
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ "ไนแอบ"</div>
+      <strong>N-I-A-B</strong> = รอบ × กระแส × พื้นที่ × สนาม แล้วคูณ cosθ<br>
+      → มอเตอร์ไฟฟ้าใช้หลักการนี้ (ขดลวดหมุนเพราะโมเมนต์นี้)<br>
+      → ตอนขดลวด ∥ B → M สูงสุด → ตอน ⊥ B → M = 0 (จุดสมดุล)
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 7 ══ -->
+<section class="sec" id="s7">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:var(--accent2)">7</div>
+    <div><div class="sec-t">การเหนี่ยวนำแม่เหล็กไฟฟ้า</div><div class="sec-sub">Electromagnetic Induction</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">กฎฟาราเดย์ (Faraday's Law)</div>
+    <div class="fbox big"><div class="flabel">EMF เหนี่ยวนำในขดลวด</div>
+      ε = −N <span class="fr"><span class="n">ΔΦ</span><span class="d">Δt</span></span>
+    </div>
+    <div class="fbox"><div class="flabel">EMF ลวดตรงตัดสนาม</div>ε = BLv sin θ</div>
+    <table class="vt">
+      <tr><td>ε</td><td>แรงเคลื่อนไฟฟ้าเหนี่ยวนำ</td><td>โวลต์ (V)</td></tr>
+      <tr><td>N</td><td>จำนวนรอบขดลวด</td><td>รอบ</td></tr>
+      <tr><td>ΔΦ/Δt</td><td>อัตราการเปลี่ยนแปลงฟลักซ์</td><td>Wb/s</td></tr>
+      <tr><td>B, L, v</td><td>สนาม, ความยาวลวด, ความเร็ว</td><td>T, m, m/s</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-t">กฎเลนซ์ (Lenz's Law)</div>
+    <div class="rule">
+      <div class="rule-lbl">📜 หลักการ</div>
+      กระแสเหนี่ยวนำ<strong>ต้านการเปลี่ยนแปลง</strong>ฟลักซ์เสมอ<br><br>
+      • ฟลักซ์ <span class="hg">เพิ่ม</span> → กระแสสร้าง B <span class="hr">ต้าน</span> B เดิม<br>
+      • ฟลักซ์ <span class="hr">ลด</span> → กระแสสร้าง B <span class="hg">เสริม</span> B เดิม
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ</div>
+      <strong>"กฎเลนซ์ = ต้านเสมอ"</strong> เหมือนคนขี้เกียจที่ไม่อยากเปลี่ยนแปลง<br>
+      เครื่องหมาย <strong>−</strong> ใน <span class="f">ε = −NΔΦ/Δt</span> แทนกฎเลนซ์นี้
+    </div>
+    <div class="warn-box"><div class="warn-lbl">⚠️ เมื่อโจทย์ถาม "ขนาด EMF"</div>
+      ใช้แค่ <span class="f">|ε| = NΔΦ/Δt</span> ไม่ต้องใส่เครื่องหมาย −
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">4 กรณีการเหนี่ยวนำ (จากแม่เหล็กเข้า-ออก)</div>
+    <table class="ct">
+      <thead><tr><th>สถานการณ์</th><th>ฟลักซ์</th><th>กระแสเหนี่ยวนำ</th></tr></thead>
+      <tbody>
+        <tr><td>ขั้ว N เข้าใกล้ (ทิศลง)</td><td>Φ ↑ ทิศลง</td><td>หักล้าง → B ขึ้น → ทวนนาฬิกา (มองจากบน)</td></tr>
+        <tr><td>ขั้ว N ออกไป (ทิศลง)</td><td>Φ ↓ ทิศลง</td><td>เสริม → B ลง → ตามนาฬิกา (มองจากบน)</td></tr>
+        <tr><td>ขั้ว S เข้าใกล้ (ทิศขึ้น)</td><td>Φ ↑ ทิศขึ้น</td><td>หักล้าง → B ลง → ตามนาฬิกา</td></tr>
+        <tr><td>ขั้ว S ออกไป (ทิศขึ้น)</td><td>Φ ↓ ทิศขึ้น</td><td>เสริม → B ขึ้น → ทวนนาฬิกา</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ SECTION 8 ══ -->
+<section class="sec" id="s8">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:#22d3ee;color:#000">8</div>
+    <div><div class="sec-t">หม้อแปลงไฟฟ้า</div><div class="sec-sub">Transformer</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">สูตรหม้อแปลงในอุดมคติ</div>
+    <div class="fbox big"><div class="flabel">ความสัมพันธ์หลัก</div>
+      <span class="fr"><span class="n">V₁</span><span class="d">V₂</span></span> = <span class="fr"><span class="n">N₁</span><span class="d">N₂</span></span> = <span class="fr"><span class="n">I₂</span><span class="d">I₁</span></span>
+    </div>
+    <div class="fbox"><div class="flabel">กำลังคงที่ (อุดมคติ)</div>P₁ = P₂ &nbsp;→&nbsp; I₁V₁ = I₂V₂</div>
+
+    <table class="ct" style="margin-top:14px">
+      <thead><tr><th>ชนิด</th><th>จำนวนรอบ N</th><th>แรงดัน V</th><th>กระแส I</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tg">Step-up ⬆</span><br><span style="font-size:12px">หม้อแปลงขึ้น</span></td>
+          <td>N₂ > N₁</td>
+          <td style="color:var(--accent3)">V₂ > V₁ ⬆</td>
+          <td style="color:var(--danger)">I₂ &lt; I₁ ⬇</td>
+        </tr>
+        <tr>
+          <td><span class="tag tr">Step-down ⬇</span><br><span style="font-size:12px">หม้อแปลงลง</span></td>
+          <td>N₂ &lt; N₁</td>
+          <td style="color:var(--danger)">V₂ &lt; V₁ ⬇</td>
+          <td style="color:var(--accent3)">I₂ > I₁ ⬆</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ</div>
+      <strong>"V ตาม N, I กลับ N"</strong><br>
+      N₂ มากกว่า → V₂ มากกว่า (ตามกัน) → I₂ น้อยกว่า (กลับกัน)<br>
+      เช็คง่าย: V₁/V₂ = N₁/N₂ (สัดส่วนเท่ากัน) และ I₁/I₂ = N₂/N₁ (กลับกัน)
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 9 ══ -->
+<section class="sec" id="s9">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:var(--pink)">9</div>
+    <div><div class="sec-t">ไฟฟ้ากระแสสลับ (AC Circuit)</div><div class="sec-sub">Alternating Current Circuit Analysis</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">สมการพื้นฐาน AC</div>
+    <div class="fbox"><div class="flabel">แรงดัน / กระแส AC</div>
+      v = V<sub>m</sub> sin(ωt + φ) &nbsp;|&nbsp; i = I<sub>m</sub> sin(ωt + φ)
+    </div>
+    <div class="fbox big"><div class="flabel">ค่า RMS (ที่มิเตอร์อ่านได้)</div>
+      V<sub>rms</sub> = <span class="fr"><span class="n">V<sub>m</sub></span><span class="d">√2</span></span> ≈ 0.707 V<sub>m</sub> &nbsp;|&nbsp; I<sub>rms</sub> = <span class="fr"><span class="n">I<sub>m</sub></span><span class="d">√2</span></span>
+    </div>
+    <div class="info">ไฟบ้าน 220V = ค่า RMS → V<sub>max</sub> = 220×√2 ≈ <strong>311V</strong></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">ความต้านทานของแต่ละอุปกรณ์ใน AC</div>
+    <table class="ct">
+      <thead><tr><th>อุปกรณ์</th><th>สูตรค่าต้านทาน</th><th>เฟส V กับ I</th><th>จำ</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>R</strong> ตัวต้านทาน</td>
+          <td class="f">R</td>
+          <td><span class="tag tb">เฟสตรงกัน 0°</span></td>
+          <td>R ไม่เปลี่ยนเฟส</td>
+        </tr>
+        <tr>
+          <td><strong>L</strong> ตัวเหนี่ยวนำ</td>
+          <td class="f">X<sub>L</sub> = ωL = 2πfL</td>
+          <td><span class="tag tg">V นำ I ไป 90°</span></td>
+          <td>ELI the ICEman</td>
+        </tr>
+        <tr>
+          <td><strong>C</strong> ตัวเก็บประจุ</td>
+          <td class="f">X<sub>C</sub> = 1/(ωC)</td>
+          <td><span class="tag tr">I นำ V ไป 90°</span></td>
+          <td>(I leads E in C)</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="tip"><div class="tip-lbl">💡 ELI the ICEman</div>
+      <strong>ELI</strong>: ใน L → แรงดัน <span class="hl">E</span> นำหน้ากระแส <span class="hg">I</span><br>
+      <strong>ICE</strong>: ใน C → กระแส <span class="hg">I</span> นำหน้าแรงดัน <span class="hl">E</span><br>
+      หรือ: <strong>"ตัว L นำ (V ก่อน I), ตัว C ตาม (I ก่อน V)"</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">วงจร RLC แบบ<span class="hl"> อนุกรม</span> (Series)</div>
+    <div class="fbox big"><div class="flabel">Impedance อนุกรม</div>
+      Z = √( R² + (X<sub>L</sub> − X<sub>C</sub>)² )
+    </div>
+    <div class="fbox"><div class="flabel">แรงดันรวม</div>
+      V = IZ = √( V<sub>R</sub>² + (V<sub>L</sub> − V<sub>C</sub>)² )
+    </div>
+    <div class="fbox"><div class="flabel">Power Factor อนุกรม</div>
+      cos φ = <span class="fr"><span class="n">R</span><span class="d">Z</span></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">วงจร RLC แบบ<span class="hp"> ขนาน</span> (Parallel)</div>
+    <div class="fbox big"><div class="flabel">Impedance ขนาน</div>
+      <span class="fr"><span class="n">1</span><span class="d">Z</span></span> = √( <span class="fr"><span class="n">1</span><span class="d">R²</span></span> + ( <span class="fr"><span class="n">1</span><span class="d">X<sub>L</sub></span></span> − <span class="fr"><span class="n">1</span><span class="d">X<sub>C</sub></span></span> )² )
+    </div>
+    <div class="fbox"><div class="flabel">Power Factor ขนาน</div>
+      cos φ = <span class="fr"><span class="n">Z</span><span class="d">R</span></span>
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิค อนุกรม vs ขนาน</div>
+      <strong>อนุกรม:</strong> cos φ = <strong>R/Z</strong> (R หารด้วย Z)<br>
+      <strong>ขนาน:</strong> cos φ = <strong>Z/R</strong> (Z หารด้วย R) ← กลับกัน!<br>
+      → อนุกรม: โวลต์แยก, ขนาน: กระแสแยก
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">กำลังไฟฟ้าและการกำทอน</div>
+    <div class="fbox big"><div class="flabel">กำลังจริง (Real Power)</div>
+      P = I<sub>rms</sub> V<sub>rms</sub> cos φ
+    </div>
+    <div class="info">
+      ⚠️ ตัวเก็บประจุ C และตัวเหนี่ยวนำ L <strong>ไม่กินกำลัง</strong> เพราะ cos 90° = 0 → P = 0
+    </div>
+    <hr class="d">
+    <div class="card-t" style="margin-top:4px">การกำทอน (Resonance) — X<sub>L</sub> = X<sub>C</sub></div>
+    <div class="fbox big"><div class="flabel">ความถี่กำทอน</div>
+      f₀ = <span class="fr"><span class="n">1</span><span class="d">2π√(LC)</span></span>
+    </div>
+    <div class="g2">
+      <div class="info" style="text-align:center"><div style="font-family:'JetBrains Mono',monospace;font-size:18px">Z<sub>min</sub> = R</div><span class="tag tg">ความต้านต่ำสุด</span></div>
+      <div class="info" style="text-align:center"><div style="font-family:'JetBrains Mono',monospace;font-size:18px">I<sub>max</sub> = V/R</div><span class="tag tg">กระแสสูงสุด</span></div>
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 เทคนิคจำ การกำทอน</div>
+      <strong>"กำทอน = X<sub>L</sub> กับ X<sub>C</sub> หักล้างกัน"</strong> → เหมือนไม่มีทั้งคู่<br>
+      → Z เหลือแค่ R → I สูงสุด เหมือนวงจร DC บริสุทธิ์ชั่วขณะ
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 10 — SPECIAL TIPS ══ -->
+<section class="sec" id="s10">
+  <div class="sec-hd">
+    <div class="sec-num" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">★</div>
+    <div><div class="sec-t">เทคนิคพิเศษและตารางสรุปสูตร</div><div class="sec-sub">Pro Tips, Pitfalls &amp; Formula Sheet</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">สามเหลี่ยม 3-4-5 (37°–53°) — ออกสอบบ่อยมาก!</div>
+    <div style="background:var(--formula-bg);border-radius:10px;padding:20px;margin:12px 0;text-align:center">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:22px;color:var(--warn);margin-bottom:14px">3 : 4 : 5</div>
+      <div class="g2">
+        <div style="line-height:2">
+          <div><span class="hw">sin 37°</span> = cos 53° = <span class="f">3/5 = 0.6</span></div>
+          <div><span class="hl">cos 37°</span> = sin 53° = <span class="f">4/5 = 0.8</span></div>
+          <div><span class="hg">tan 37°</span> = <span class="f">3/4 = 0.75</span></div>
+        </div>
+        <div style="line-height:2">
+          <div><span class="hl">sin 53°</span> = cos 37° = <span class="f">4/5 = 0.8</span></div>
+          <div><span class="hw">cos 53°</span> = sin 37° = <span class="f">3/5 = 0.6</span></div>
+          <div><span class="hg">tan 53°</span> = <span class="f">4/3 ≈ 1.33</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tip"><div class="tip-lbl">💡 จำง่าย</div>
+      <strong>37° → sin = 0.6 (น้อย), cos = 0.8 (มาก)</strong><br>
+      <strong>53° → sin = 0.8 (มาก), cos = 0.6 (น้อย)</strong><br>
+      → 37° &lt; 53° → sin37° &lt; sin53° (sin ยิ่งมุมมาก ยิ่งสูง)
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">ค่าคงที่สำคัญที่ต้องจำ</div>
+    <table class="vt">
+      <tr><td>q<sub>e</sub></td><td>ประจุอิเล็กตรอน = <strong>1.6 × 10⁻¹⁹ C</strong></td><td style="color:var(--warn)">⚠️ จำด่วน!</td></tr>
+      <tr><td>m<sub>e</sub></td><td>มวลอิเล็กตรอน = 9.1 × 10⁻³¹ kg</td><td></td></tr>
+      <tr><td>k</td><td>ค่าคงที่ Coulomb = 9 × 10⁹ N·m²/C²</td><td></td></tr>
+      <tr><td>√2</td><td>≈ 1.414 (ใช้กับ RMS)</td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-t">จุดที่มักทำผิด (Common Mistakes)</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="warn-box">
+        <div class="warn-lbl">⚠️ มุม θ ในสูตรต่างๆ</div>
+        <span class="f">Φ = BAsinθ</span> → θ = มุมระหว่าง B กับ <strong>ระนาบ</strong><br>
+        <span class="f">F = qvBsinθ</span> → θ = มุมระหว่าง v กับ B ตรงๆ<br>
+        <span class="f">M = NIABcosθ</span> → θ = มุมระหว่าง <strong>ระนาบขดลวด</strong> กับ B
+      </div>
+      <div class="warn-box">
+        <div class="warn-lbl">⚠️ V_rms ≠ V_max</div>
+        ปลั๊กบ้าน 220V = <strong>V<sub>rms</sub></strong> &nbsp;|&nbsp; V<sub>max</sub> = 220√2 ≈ 311V<br>
+        อย่าเอา V<sub>max</sub> ไปคำนวณกำลัง → ต้องใช้ V<sub>rms</sub> เสมอ
+      </div>
+      <div class="warn-box">
+        <div class="warn-lbl">⚠️ หม้อแปลง: I กลับกัน!</div>
+        V₁/V₂ = N₁/N₂ = <strong>I₂/I₁</strong> (I เรียงกลับกับ V)<br>
+        อย่าเขียน I₁/I₂ = N₁/N₂ ← <span class="hr">ผิด!</span>
+      </div>
+      <div class="warn-box">
+        <div class="warn-lbl">⚠️ ขนาด EMF ไม่มีเครื่องหมาย −</div>
+        <span class="f">ε = −NΔΦ/Δt</span> เมื่อถามขนาด → ใช้ <span class="f">|ε| = NΔΦ/Δt</span> เท่านั้น
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">ตารางสรุปสูตรทั้งหมด (Formula Sheet)</div>
+    <table class="sum-table">
+      <thead><tr><th>หัวข้อ</th><th>สูตร</th><th>หน่วย</th></tr></thead>
+      <tbody>
+        <tr><td>ฟลักซ์แม่เหล็ก</td><td>Φ = BA sinθ</td><td>Wb</td></tr>
+        <tr><td>ความเข้มสนาม</td><td>B = Φ/A</td><td>T = Wb/m²</td></tr>
+        <tr><td>แรงต่ออนุภาคมีประจุ</td><td>F = qvB sinθ</td><td>N</td></tr>
+        <tr><td>รัศมีวงกลม</td><td>R = mv/(qB)</td><td>m</td></tr>
+        <tr><td>แรง Coulomb</td><td>F = kq₁q₂/R²</td><td>N</td></tr>
+        <tr><td>สนามไฟฟ้า</td><td>E = F/q = V/d</td><td>N/C</td></tr>
+        <tr><td>แรงต่อลวดตัวนำ</td><td>F = IlB sinθ</td><td>N</td></tr>
+        <tr><td>โมเมนต์แรงคู่ควบ</td><td>M = NIAB cosθ</td><td>N·m</td></tr>
+        <tr><td>EMF เหนี่ยวนำ (ขดลวด)</td><td>ε = −NΔΦ/Δt</td><td>V</td></tr>
+        <tr><td>EMF เหนี่ยวนำ (ลวดตรง)</td><td>ε = BLv sinθ</td><td>V</td></tr>
+        <tr><td>หม้อแปลง</td><td>V₁/V₂ = N₁/N₂ = I₂/I₁</td><td>—</td></tr>
+        <tr><td>ค่า RMS</td><td>V_rms = V_m/√2</td><td>V</td></tr>
+        <tr><td>X_L (ตัวเหนี่ยวนำ)</td><td>X_L = ωL = 2πfL</td><td>Ω</td></tr>
+        <tr><td>X_C (ตัวเก็บประจุ)</td><td>X_C = 1/(ωC)</td><td>Ω</td></tr>
+        <tr><td>Z อนุกรม</td><td>Z = √(R² + (X_L − X_C)²)</td><td>Ω</td></tr>
+        <tr><td>1/Z ขนาน</td><td>1/Z = √(1/R² + (1/X_L − 1/X_C)²)</td><td>—</td></tr>
+        <tr><td>Power Factor อนุกรม</td><td>cosφ = R/Z</td><td>—</td></tr>
+        <tr><td>Power Factor ขนาน</td><td>cosφ = Z/R</td><td>—</td></tr>
+        <tr><td>กำลัง AC</td><td>P = IV cosφ = I²R = V²/R</td><td>W</td></tr>
+        <tr><td>ความถี่กำทอน</td><td>f₀ = 1/(2π√LC)</td><td>Hz</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+</main>
+
+<script>
+const navLinks = document.querySelectorAll('.nav-a');
+const sections = document.querySelectorAll('section.sec');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) cur = s.id; });
+  navLinks.forEach(a => {
+    a.classList.toggle('on', a.getAttribute('href') === '#' + cur);
+  });
+});
+</script>
+</body>
+</html>
